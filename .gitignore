@@ -1,0 +1,49 @@
+# Maven / Java build output
+target/
+out/
+build/
+*.class
+*.jar
+*.war
+*.ear
+
+# IntelliJ IDEA and other IDE-local files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# Local runtime and application-server files
+logs/
+*.log
+*.pid
+*.tmp
+tmp/
+work/
+.tomcat/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local.properties
+src/main/resources/application-local.properties
+/database/*.local.sql
+
+# Local documentation notes
+/document/**/README.md
+
+# Test and coverage output
+.coverage/
+coverage/
+jacoco.exec
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+

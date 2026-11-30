@@ -1,0 +1,41 @@
+<%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" language="java" %>
+</main>
+<footer class="store-footer mt-auto">
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <a class="brand-mark footer-brand" href="${homeUrl}">
+          <span class="brand-monogram" aria-hidden="true">S</span>
+          <span class="brand-word">SEREIN</span>
+        </a>
+        <p class="footer-copy mt-3 mb-0">Đồ chơi, doll và goods dành cho những thế giới bạn luôn muốn giữ ở bên mình.</p>
+      </div>
+      <div class="col-6 col-lg-2 offset-lg-1">
+        <h2 class="footer-title">Khám phá</h2>
+        <ul class="list-unstyled footer-links mb-0">
+          <li><a href="${productsUrl}">Sản phẩm</a></li>
+          <li><a href="${homeUrl}#collections">Bộ sưu tập</a></li>
+          <li><a href="${homeUrl}#order">Nhận order</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h2 class="footer-title">Tài khoản</h2>
+        <ul class="list-unstyled footer-links mb-0">
+          <c:choose>
+            <c:when test="${not empty sessionScope.authenticatedUser}"><li><a href="${accountUrl}">Hồ sơ của tôi</a></li></c:when>
+            <c:otherwise><li><a href="${loginUrl}">Đăng nhập</a></li></c:otherwise>
+          </c:choose>
+          <li><span>Hỗ trợ khách hàng</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-column flex-sm-row justify-content-between gap-2 mt-5 pt-4">
+      <span>&copy; 2026 Serein.</span>
+      <span>Fandom goods store</span>
+    </div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="${appJsUrl}"></script>
+</body>
+</html>

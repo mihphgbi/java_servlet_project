@@ -1,0 +1,211 @@
+Project online_store {
+  database_type: 'MySQL'
+  Note: 'ERD cho Online Sales Manager. database/schema.sql là nguồn cấu trúc vật lý chuẩn.'
+}
+
+Enum user_role {
+  ADMIN
+  STAFF
+  CUSTOMER
+}
+
+Enum user_status {
+  ACTIVE
+  INACTIVE
+  LOCKED
+}
+
+Enum category_status {
+  ACTIVE
+  INACTIVE
+}
+
+Enum product_status {
+  DRAFT
+  ACTIVE
+  INACTIVE
+}
+
+Enum order_status {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPING
+  COMPLETED
+  CANCELLED
+}
+
+Enum payment_method {
+  COD
+  BANK_TRANSFER
+  ONLINE
+}
+
+Enum payment_status {
+  UNPAID
+  PAID
+  REFUNDED
+  FAILED
+}
+
+Enum inventory_transaction_type {
+  IMPORT
+  SALE
+  CANCEL_RESTORE
+  ADJUSTMENT
+}
+
+Table users [headercolor: #0d6efd] {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  email varchar(255) [not null, unique]
+  password_hash varchar(255) [not null]
+  full_name varchar(150) [not null]
+  phone varchar(20)
+  address varchar(500) [default: null]
+  role user_role [not null, default: 'CUSTOMER']
+  status user_status [not null, default: 'ACTIVE']
+  is_verified boolean [not null, default: false]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
+
+  indexes {
+    (role, status) [name: 'idx_users_role_status']
+  }
+}
+
+Table email_verification_tokens [headercolor: #0d6efd] {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  user_id bigint [not null, note: 'UNSIGNED']
+  token_hash char(64) [not null, unique, note: 'SHA-256; ASCII binary collation']
+  expires_at timestamp [not null]
+  used_at timestamp
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (user_id, created_at) [name: 'idx_email_verification_tokens_user_created']
+    expires_at [name: 'idx_email_verification_tokens_expiry']
+  }
+}
+
+Table categories [headercolor: #198754] {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  name varchar(120) [not null, unique]
+  slug varchar(140) [not null, unique]
+  description varchar(500)
+  status category_status [not null, default: 'ACTIVE']
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
+
+  indexes {
+    status [name: 'idx_categories_status']
+  }
+}
+
+Table products [headercolor: #198754] {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  category_id bigint [not null, note: 'UNSIGNED']
+  sku varchar(64) [not null, unique]
+  name varchar(200) [not null]
+  slug varchar(220) [not null, unique]
+  description text
+  price decimal(15,2) [not null, note: 'CHECK price >= 0']
+  stock_quantity int [not null, default: 0, note: 'UNSIGNED']
+  image_url varchar(500)
+  status product_status [not null, default: 'DRAFT']
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
+
+  indexes {
+    (category_id, status) [name: 'idx_products_category_status']
+    name [name: 'idx_products_name']
+  }
+}
+
+Table orders [headercolor: #6f42c1] {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  order_code varchar(32) [not null, unique]
+  customer_id bigint [note: 'UNSIGNED; nullable for guest or deleted customer']
+  customer_name varchar(150) [not null]
+  customer_email varchar(255)
+  customer_phone varchar(20) [not null]
+  shipping_address varchar(500) [not null]
+  status order_status [not null, default: 'PENDING']
+  payment_method payment_method [not null, default: 'COD']
+  payment_status payment_status [not null, default: 'UNPAID']
+  subtotal decimal(15,2) [not null]
+  shipping_fee decimal(15,2) [not null, default: 0]
+  discount_amount decimal(15,2) [not null, default: 0]
+  total_amount decimal(15,2) [not null]
+  note varchar(1000)
+  created_by bigint [note: 'UNSIGNED; staff/admin who created the order']
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
+
+  indexes {
+    (customer_id, created_at) [name: 'idx_orders_customer_created']
+    (status, created_at) [name: 'idx_orders_status_created']
+  }
+}
+
+Table order_items [headercolor: #6f42c1] {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  order_id bigint [not null, note: 'UNSIGNED']
+  product_id bigint [note: 'UNSIGNED; nullable to retain order history after product removal']
+  product_sku varchar(64) [not null]
+  product_name varchar(200) [not null]
+  unit_price decimal(15,2) [not null]
+  quantity int [not null, note: 'UNSIGNED; CHECK quantity > 0']
+  line_total decimal(15,2) [not null]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    order_id [name: 'idx_order_items_order']
+    product_id [name: 'idx_order_items_product']
+  }
+}
+
+Table inventory_transactions [headercolor: #fd7e14] {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  product_id bigint [not null, note: 'UNSIGNED']
+  transaction_type inventory_transaction_type [not null]
+  quantity_change int [not null, note: 'Positive for stock in, negative for stock out']
+  stock_after int [not null, note: 'UNSIGNED']
+  reference_type varchar(40)
+  reference_id bigint [note: 'UNSIGNED']
+  note varchar(500)
+  created_by bigint [note: 'UNSIGNED']
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (product_id, created_at) [name: 'idx_inventory_product_created']
+    (reference_type, reference_id) [name: 'idx_inventory_reference']
+  }
+}
+
+TableGroup identity [color: #0d6efd] {
+  users
+  email_verification_tokens
+}
+
+TableGroup catalog [color: #198754] {
+  categories
+  products
+}
+
+TableGroup sales [color: #6f42c1] {
+  orders
+  order_items
+}
+
+TableGroup inventory [color: #fd7e14] {
+  inventory_transactions
+}
+
+Ref fk_products_category: products.category_id > categories.id [delete: restrict, update: restrict]
+Ref fk_email_verification_tokens_user: email_verification_tokens.user_id > users.id [delete: cascade, update: restrict]
+Ref fk_orders_customer: orders.customer_id > users.id [delete: set null, update: restrict]
+Ref fk_orders_created_by: orders.created_by > users.id [delete: set null, update: restrict]
+Ref fk_order_items_order: order_items.order_id > orders.id [delete: cascade, update: restrict]
+Ref fk_order_items_product: order_items.product_id > products.id [delete: set null, update: restrict]
+Ref fk_inventory_product: inventory_transactions.product_id > products.id [delete: restrict, update: restrict]
+Ref fk_inventory_created_by: inventory_transactions.created_by > users.id [delete: set null, update: restrict]
