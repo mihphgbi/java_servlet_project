@@ -1,7 +1,7 @@
 <%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:url var="loginFormUrl" value="/login" />
-<%@ include file="../partials/header.jspf" %>
+<%@ include file="../partials/customer-header.jspf" %>
 
 <section class="auth-section py-5">
   <div class="container py-lg-4">
@@ -10,9 +10,7 @@
         <div class="auth-art-content">
           <p class="eyebrow mb-2">Welcome back</p>
           <h1>Trở lại với bộ sưu tập của bạn.</h1>
-          <p>Đăng nhập để truy cập khu vực tài khoản tại Serein.</p>
         </div>
-        <div class="auth-media-placeholder" aria-hidden="true"></div>
       </div>
 
       <div class="col-lg-6 auth-form-panel">
@@ -46,8 +44,6 @@
                 <input id="password" name="password" type="password"
                        class="form-control form-control-lg ${not empty validationErrors.password ? 'is-invalid' : ''}"
                        autocomplete="current-password" maxlength="128" placeholder="Nhập mật khẩu" required>
-                <button class="password-toggle" type="button" data-password-toggle="password"
-                        aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
                 <c:if test="${not empty validationErrors.password}">
                   <div class="invalid-feedback"><c:out value="${validationErrors.password}" /></div>
                 </c:if>
@@ -60,13 +56,10 @@
           <p class="auth-switch mb-0 mt-4">
             Chưa có tài khoản? <a href="${registerUrl}">Đăng ký</a>
           </p>
-          <p class="verification-help mb-0 mt-3">
-            Chưa nhận được email? <a href="${verificationResendUrl}">Gửi lại email xác minh</a>
-          </p>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<%@ include file="../partials/footer.jspf" %>
+<%@ include file="../partials/customer-footer.jspf" %>

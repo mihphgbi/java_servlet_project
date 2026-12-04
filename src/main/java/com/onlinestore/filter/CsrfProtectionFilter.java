@@ -40,7 +40,13 @@ public class CsrfProtectionFilter implements Filter {
         }
 
         HttpSession session = httpRequest.getSession(false);
-        String submittedToken = httpRequest.getParameter(CsrfTokenManager.PARAMETER_NAME);
+        String submittedToken;
+        try {
+            submittedToken = httpRequest.getParameter(CsrfTokenManager.PARAMETER_NAME);
+        } catch (IllegalStateException exception) {
+            httpResponse.sendError(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
+            return;
+        }
         if (!CsrfTokenManager.isValid(session, submittedToken)) {
             httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
@@ -51,7 +57,10 @@ public class CsrfProtectionFilter implements Filter {
     }
 
     private boolean isStaticAsset(HttpServletRequest request) {
-        return request.getRequestURI().startsWith(request.getContextPath() + "/assets/");
+        String requestUri = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        return requestUri.startsWith(contextPath + "/assets/")
+                || requestUri.startsWith(contextPath + "/product-images/");
     }
 }
 

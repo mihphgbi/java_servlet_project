@@ -1,7 +1,7 @@
 <%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:url var="verificationConfirmUrl" value="/email-verifications/confirm" />
-<%@ include file="../partials/header.jspf" %>
+<%@ include file="../partials/customer-header.jspf" %>
 
 <section class="auth-section verification-section py-5">
   <div class="container py-lg-4">
@@ -47,4 +47,4 @@
   </div>
 </section>
 
-<%@ include file="../partials/footer.jspf" %>
+<%@ include file="../partials/customer-footer.jspf" %>

@@ -1,0 +1,315 @@
+/* Màu và bố cục dành cho các trang quản trị. */
+.admin-body {
+  --admin-navy: #27344A;
+  --admin-slate: #626B91;
+  --admin-lavender: #A99BB8;
+  --admin-rose: #D6A6A5;
+  --admin-linen: #F0E6D8;
+  --blue-ink: var(--admin-navy);
+  --blue-deep: var(--admin-slate);
+  --blue-soft: var(--admin-lavender);
+  --cream-soft: var(--admin-linen);
+  --apricot-soft: var(--admin-rose);
+  --ink: var(--admin-navy);
+  --ink-soft: var(--admin-slate);
+  --line: var(--admin-lavender);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: var(--admin-linen);
+}
+
+.admin-header {
+  border-bottom: 1px solid var(--admin-slate);
+  background: var(--admin-navy);
+  color: var(--admin-linen);
+}
+
+.admin-header .container,
+.admin-main .container,
+.admin-footer .container {
+  --bs-gutter-x: clamp(1.5rem, 5vw, 3rem);
+}
+
+.admin-header .container,
+.admin-footer .container {
+  max-width: none;
+}
+
+.admin-main .container {
+  max-width: 82rem;
+}
+
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  padding-block: .75rem;
+}
+
+.admin-brand {
+  color: var(--admin-linen);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-brand:hover {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.admin-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+}
+
+.admin-navigation {
+  display: grid;
+  gap: .25rem;
+  padding: 1rem;
+}
+
+.admin-header-link,
+.admin-nav-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: .375rem .75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-header-link:hover,
+.admin-nav-link:hover {
+  background: var(--admin-lavender);
+  color: var(--admin-navy);
+}
+
+.admin-nav-link[aria-current="page"] {
+  background: var(--admin-rose);
+  color: var(--admin-navy);
+}
+
+.admin-header :is(a, button):focus-visible,
+.admin-sidebar :is(a, button):focus-visible {
+  outline: 2px solid var(--admin-linen);
+  outline-offset: 2px;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  flex: 1 0 auto;
+}
+
+.admin-sidebar {
+  background: var(--admin-navy);
+  color: var(--admin-linen);
+}
+
+.admin-sidebar-panel {
+  --bs-offcanvas-width: min(16rem, 85vw);
+  --bs-offcanvas-bg: var(--admin-navy);
+  --bs-offcanvas-color: var(--admin-linen);
+
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.admin-sidebar-account {
+  margin-top: auto;
+  padding: 1rem;
+  border-top: 1px solid var(--admin-slate);
+}
+
+.admin-account-link {
+  width: 100%;
+  gap: .5rem;
+}
+
+.admin-account-link svg {
+  flex-shrink: 0;
+}
+
+.admin-main {
+  min-width: 0;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+.admin-footer {
+  padding-block: .875rem;
+  border-top: 1px solid var(--admin-lavender);
+  background: var(--white);
+  color: var(--admin-navy);
+  font-size: .85rem;
+}
+
+.admin-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.admin-account-identity {
+  overflow-wrap: anywhere;
+}
+
+.admin-main .management-section {
+  padding-block: 0;
+  background: transparent;
+}
+
+.admin-main .account-section {
+  padding-block: 0;
+  background: transparent;
+}
+
+.admin-page-title,
+.admin-main .management-heading h1,
+.admin-main .product-form-shell h1 {
+  margin: 0 0 1rem;
+  color: var(--admin-navy);
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+}
+
+.admin-account-form {
+  max-width: 48rem;
+}
+
+.admin-form-panel {
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--white);
+}
+
+.admin-main :is(.form-control, .form-select):not(.is-invalid) {
+  border-color: var(--admin-slate);
+}
+
+.admin-main :is(.form-control, .form-select):focus:not(.is-invalid) {
+  box-shadow: 0 0 0 .2rem var(--admin-lavender);
+}
+
+.admin-main :is(.form-panel, .management-table-wrap, .product-form-shell, .btn-brand) {
+  box-shadow: none;
+}
+
+.admin-main .btn {
+  transform: none;
+}
+
+.admin-main .featured-badge {
+  color: var(--admin-navy);
+}
+
+.admin-main .management-table tbody td {
+  padding-block: .75rem;
+}
+
+.product-image-uploader {
+  padding: 1rem;
+  border: 1px solid var(--admin-slate);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.product-image-uploader.is-invalid {
+  border-color: var(--bs-danger);
+}
+
+.product-image-preview {
+  max-width: 14rem;
+}
+
+.product-image-preview[hidden] {
+  display: none;
+}
+
+.product-image-preview-card {
+  position: relative;
+  overflow: hidden;
+  padding: .5rem;
+  border: 1px solid var(--admin-lavender);
+  border-radius: var(--radius-sm);
+  background: var(--admin-linen);
+  transition: opacity .2s ease;
+}
+
+.product-image-preview-card.is-removed {
+  opacity: .45;
+}
+
+.product-image-preview-card > img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #fff;
+}
+
+.product-image-remove-choice {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .5rem;
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+.product-image-remove-choice {
+  color: var(--bs-danger);
+}
+
+.product-image-caption {
+  display: block;
+  margin-top: .5rem;
+  color: var(--admin-navy);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.product-image-filename {
+  display: block;
+  overflow: hidden;
+  margin-top: .4rem;
+  color: var(--admin-slate);
+  font-size: .75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.management-product-thumbnail {
+  float: left;
+  margin-right: .65rem;
+  border: 1px solid var(--admin-lavender);
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+@media (max-width: 767.98px) {
+  .admin-layout {
+    display: block;
+  }
+
+  .admin-accounts-table :is(thead th, tbody td) {
+    padding: .7rem .55rem;
+    white-space: normal;
+  }
+}

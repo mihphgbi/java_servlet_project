@@ -5,7 +5,7 @@ Project online_store {
 
 Enum user_role {
   ADMIN
-  STAFF
+  AGENT
   CUSTOMER
 }
 
@@ -13,17 +13,27 @@ Enum user_status {
   ACTIVE
   INACTIVE
   LOCKED
+  DELETED
 }
 
 Enum category_status {
   ACTIVE
   INACTIVE
+  DELETED
 }
 
 Enum product_status {
   DRAFT
   ACTIVE
   INACTIVE
+  DELETED
+}
+
+Enum product_audit_action {
+  CREATE
+  UPDATE
+  ARCHIVE
+  DELETE
 }
 
 Enum order_status {
@@ -65,11 +75,13 @@ Table users [headercolor: #0d6efd] {
   role user_role [not null, default: 'CUSTOMER']
   status user_status [not null, default: 'ACTIVE']
   is_verified boolean [not null, default: false]
+  created_by bigint [note: 'UNSIGNED; nullable for self-registration and legacy accounts']
   created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
   updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
 
   indexes {
     (role, status) [name: 'idx_users_role_status']
+    (created_by, status) [name: 'idx_users_created_by_status']
   }
 }
 
@@ -112,12 +124,45 @@ Table products [headercolor: #198754] {
   stock_quantity int [not null, default: 0, note: 'UNSIGNED']
   image_url varchar(500)
   status product_status [not null, default: 'DRAFT']
+  is_featured boolean [not null, default: false]
+  created_by bigint [note: 'UNSIGNED; creator account; NULL means System for seed/imported data; display System if no ADMIN/AGENT creator']
   created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
   updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
 
   indexes {
     (category_id, status) [name: 'idx_products_category_status']
+    (status, is_featured, created_at) [name: 'idx_products_landing']
+    created_by [name: 'idx_products_created_by']
     name [name: 'idx_products_name']
+  }
+}
+
+Table product_images [headercolor: #198754] {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  product_id bigint [not null, note: 'UNSIGNED']
+  storage_key varchar(255) [not null, unique, note: 'Opaque key returned by the storage adapter']
+  image_url varchar(500) [not null]
+  original_filename varchar(255) [not null]
+  content_type varchar(50) [not null, note: 'image/jpeg, image/png or image/webp']
+  size_bytes bigint [not null, note: 'UNSIGNED; CHECK size_bytes > 0']
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    product_id [unique, name: 'uk_product_images_product']
+  }
+}
+
+Table product_audit_logs [headercolor: #198754] {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  product_id bigint [not null, note: 'UNSIGNED']
+  action product_audit_action [not null]
+  changed_by bigint [note: 'UNSIGNED; nullable if the actor account is removed']
+  changed_by_name varchar(150) [not null, note: 'Actor name snapshot']
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (product_id, created_at) [name: 'idx_product_audit_logs_product_created']
+    created_at [name: 'idx_product_audit_logs_created']
   }
 }
 
@@ -137,7 +182,7 @@ Table orders [headercolor: #6f42c1] {
   discount_amount decimal(15,2) [not null, default: 0]
   total_amount decimal(15,2) [not null]
   note varchar(1000)
-  created_by bigint [note: 'UNSIGNED; staff/admin who created the order']
+  created_by bigint [note: 'UNSIGNED; agent/admin who created the order']
   created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
   updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
 
@@ -190,6 +235,8 @@ TableGroup identity [color: #0d6efd] {
 TableGroup catalog [color: #198754] {
   categories
   products
+  product_images
+  product_audit_logs
 }
 
 TableGroup sales [color: #6f42c1] {
@@ -202,6 +249,11 @@ TableGroup inventory [color: #fd7e14] {
 }
 
 Ref fk_products_category: products.category_id > categories.id [delete: restrict, update: restrict]
+Ref fk_users_created_by: users.created_by > users.id [delete: set null, update: restrict]
+Ref fk_products_created_by: products.created_by > users.id [delete: set null, update: restrict]
+Ref fk_product_images_product: product_images.product_id > products.id [delete: cascade, update: restrict]
+Ref fk_product_audit_logs_product: product_audit_logs.product_id > products.id [delete: restrict, update: restrict]
+Ref fk_product_audit_logs_changed_by: product_audit_logs.changed_by > users.id [delete: set null, update: restrict]
 Ref fk_email_verification_tokens_user: email_verification_tokens.user_id > users.id [delete: cascade, update: restrict]
 Ref fk_orders_customer: orders.customer_id > users.id [delete: set null, update: restrict]
 Ref fk_orders_created_by: orders.created_by > users.id [delete: set null, update: restrict]

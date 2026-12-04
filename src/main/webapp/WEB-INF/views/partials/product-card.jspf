@@ -2,7 +2,13 @@
 <div class="col">
   <article class="card h-100 product-card">
     <div class="product-image-wrap">
-      <div class="product-image-placeholder" aria-label="Chưa có ảnh"></div>
+      <c:choose>
+        <c:when test="${not empty product.imageUrl}">
+          <c:url var="productImageUrl" value="${product.imageUrl}" />
+          <img class="product-image" src="${productImageUrl}" alt="<c:out value='${product.name}' />">
+        </c:when>
+        <c:otherwise><div class="product-image-placeholder" aria-label="Chưa có ảnh"></div></c:otherwise>
+      </c:choose>
       <span class="category-pill"><c:out value="${product.categoryName}" /></span>
     </div>
     <div class="card-body d-flex flex-column p-4">
@@ -22,6 +28,16 @@
           </c:choose>
         </span>
       </div>
+      <form action="${cartItemsUrl}" method="post" accept-charset="UTF-8" class="mt-3">
+        <input type="hidden" name="_csrf" value="<c:out value='${csrfToken}' />">
+        <input type="hidden" name="action" value="add">
+        <input type="hidden" name="productId" value="<c:out value='${product.id}' />">
+        <input type="hidden" name="quantity" value="1">
+        <input type="hidden" name="returnTo" value="<c:out value='${pageContext.request.servletPath}' />">
+        <button class="btn btn-add-cart w-100" type="submit" ${product.inStock ? '' : 'disabled'}>
+          ${product.inStock ? 'Thêm vào giỏ' : 'Tạm hết hàng'}
+        </button>
+      </form>
     </div>
   </article>
 </div>

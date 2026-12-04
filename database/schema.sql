@@ -13,14 +13,18 @@ CREATE TABLE IF NOT EXISTS users (
   full_name VARCHAR(150) NOT NULL,
   phone VARCHAR(20) NULL,
   address VARCHAR(500) NULL DEFAULT NULL,
-  role ENUM('ADMIN', 'STAFF', 'CUSTOMER') NOT NULL DEFAULT 'CUSTOMER',
-  status ENUM('ACTIVE', 'INACTIVE', 'LOCKED') NOT NULL DEFAULT 'ACTIVE',
+  role ENUM('ADMIN', 'AGENT', 'CUSTOMER') NOT NULL DEFAULT 'CUSTOMER',
+  status ENUM('ACTIVE', 'INACTIVE', 'LOCKED', 'DELETED') NOT NULL DEFAULT 'ACTIVE',
   is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+  created_by BIGINT UNSIGNED NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_users_email (email),
-  KEY idx_users_role_status (role, status)
+  KEY idx_users_role_status (role, status),
+  KEY idx_users_created_by_status (created_by, status),
+  CONSTRAINT fk_users_created_by FOREIGN KEY (created_by) REFERENCES users (id)
+    ON UPDATE RESTRICT ON DELETE SET NULL
 ) ENGINE = InnoDB;
 
 CREATE TABLE IF NOT EXISTS email_verification_tokens (
@@ -44,7 +48,7 @@ CREATE TABLE IF NOT EXISTS categories (
   name VARCHAR(120) NOT NULL,
   slug VARCHAR(140) NOT NULL,
   description VARCHAR(500) NULL,
-  status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE',
+  status ENUM('ACTIVE', 'INACTIVE', 'DELETED') NOT NULL DEFAULT 'ACTIVE',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -63,18 +67,62 @@ CREATE TABLE IF NOT EXISTS products (
   price DECIMAL(15, 2) NOT NULL,
   stock_quantity INT UNSIGNED NOT NULL DEFAULT 0,
   image_url VARCHAR(500) NULL,
-  status ENUM('DRAFT', 'ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'DRAFT',
+  status ENUM('DRAFT', 'ACTIVE', 'INACTIVE', 'DELETED') NOT NULL DEFAULT 'DRAFT',
+  is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+  -- NULL represents System for seed/imported products without an ADMIN/AGENT creator.
+  created_by BIGINT UNSIGNED NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_products_sku (sku),
   UNIQUE KEY uk_products_slug (slug),
   KEY idx_products_category_status (category_id, status),
+  KEY idx_products_landing (status, is_featured, created_at),
+  KEY idx_products_created_by (created_by),
   KEY idx_products_name (name),
   CONSTRAINT fk_products_category
     FOREIGN KEY (category_id) REFERENCES categories (id)
     ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CONSTRAINT fk_products_created_by
+    FOREIGN KEY (created_by) REFERENCES users (id)
+    ON UPDATE RESTRICT ON DELETE SET NULL,
   CONSTRAINT chk_products_price CHECK (price >= 0)
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS product_images (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  product_id BIGINT UNSIGNED NOT NULL,
+  storage_key VARCHAR(255) NOT NULL,
+  image_url VARCHAR(500) NOT NULL,
+  original_filename VARCHAR(255) NOT NULL,
+  content_type VARCHAR(50) NOT NULL,
+  size_bytes BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_product_images_storage_key (storage_key),
+  UNIQUE KEY uk_product_images_product (product_id),
+  CONSTRAINT fk_product_images_product
+    FOREIGN KEY (product_id) REFERENCES products (id)
+    ON UPDATE RESTRICT ON DELETE CASCADE,
+  CONSTRAINT chk_product_images_size CHECK (size_bytes > 0)
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS product_audit_logs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  product_id BIGINT UNSIGNED NOT NULL,
+  action ENUM('CREATE', 'UPDATE', 'ARCHIVE', 'DELETE') NOT NULL,
+  changed_by BIGINT UNSIGNED NULL,
+  changed_by_name VARCHAR(150) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_product_audit_logs_product_created (product_id, created_at),
+  KEY idx_product_audit_logs_created (created_at),
+  CONSTRAINT fk_product_audit_logs_product
+    FOREIGN KEY (product_id) REFERENCES products (id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CONSTRAINT fk_product_audit_logs_changed_by
+    FOREIGN KEY (changed_by) REFERENCES users (id)
+    ON UPDATE RESTRICT ON DELETE SET NULL
 ) ENGINE = InnoDB;
 
 CREATE TABLE IF NOT EXISTS orders (

@@ -1,7 +1,7 @@
 <%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:url var="registerFormUrl" value="/register" />
-<%@ include file="../partials/header.jspf" %>
+<%@ include file="../partials/customer-header.jspf" %>
 
 <section class="auth-section py-5">
   <div class="container py-lg-4">
@@ -10,9 +10,7 @@
         <div class="auth-art-content">
           <p class="eyebrow mb-2">Join Serein</p>
           <h1>Tạo một góc nhỏ cho bộ sưu tập của bạn.</h1>
-          <p>Đăng ký để lưu thông tin cá nhân và sẵn sàng cho những trải nghiệm mua sắm tiếp theo tại Serein.</p>
         </div>
-        <div class="auth-media-placeholder" aria-hidden="true"></div>
       </div>
 
       <div class="col-lg-7 auth-form-panel register-form-panel">
@@ -52,6 +50,31 @@
               </c:if>
             </div>
 
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="password" class="form-label">Mật khẩu</label>
+                <div class="password-field">
+                  <input id="password" name="password" type="password"
+                         class="form-control form-control-lg ${not empty validationErrors.password ? 'is-invalid' : ''}"
+                         autocomplete="new-password" maxlength="72" placeholder="Tối thiểu 8 ký tự" required>
+                  <c:if test="${not empty validationErrors.password}">
+                    <div class="invalid-feedback"><c:out value="${validationErrors.password}" /></div>
+                  </c:if>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="passwordConfirmation" class="form-label">Nhập lại mật khẩu</label>
+                <div class="password-field">
+                  <input id="passwordConfirmation" name="passwordConfirmation" type="password"
+                         class="form-control form-control-lg ${not empty validationErrors.passwordConfirmation ? 'is-invalid' : ''}"
+                         autocomplete="new-password" maxlength="72" placeholder="Nhập lại mật khẩu" required>
+                  <c:if test="${not empty validationErrors.passwordConfirmation}">
+                    <div class="invalid-feedback"><c:out value="${validationErrors.passwordConfirmation}" /></div>
+                  </c:if>
+                </div>
+              </div>
+            </div>
+
             <div class="mb-3">
               <label for="phone" class="form-label">Số điện thoại <span class="field-optional">Không bắt buộc</span></label>
               <input id="phone" name="phone" type="tel"
@@ -74,35 +97,6 @@
               </c:if>
             </div>
 
-            <div class="row g-3 mb-4">
-              <div class="col-md-6">
-                <label for="password" class="form-label">Mật khẩu</label>
-                <div class="password-field">
-                  <input id="password" name="password" type="password"
-                         class="form-control form-control-lg ${not empty validationErrors.password ? 'is-invalid' : ''}"
-                         autocomplete="new-password" maxlength="72" placeholder="Tối thiểu 8 ký tự" required>
-                  <button class="password-toggle" type="button" data-password-toggle="password"
-                          aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
-                  <c:if test="${not empty validationErrors.password}">
-                    <div class="invalid-feedback"><c:out value="${validationErrors.password}" /></div>
-                  </c:if>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <label for="passwordConfirmation" class="form-label">Nhập lại mật khẩu</label>
-                <div class="password-field">
-                  <input id="passwordConfirmation" name="passwordConfirmation" type="password"
-                         class="form-control form-control-lg ${not empty validationErrors.passwordConfirmation ? 'is-invalid' : ''}"
-                         autocomplete="new-password" maxlength="72" placeholder="Nhập lại mật khẩu" required>
-                  <button class="password-toggle" type="button" data-password-toggle="passwordConfirmation"
-                          aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
-                  <c:if test="${not empty validationErrors.passwordConfirmation}">
-                    <div class="invalid-feedback"><c:out value="${validationErrors.passwordConfirmation}" /></div>
-                  </c:if>
-                </div>
-              </div>
-            </div>
-
             <button class="btn btn-brand btn-lg w-100" type="submit">Tạo tài khoản</button>
           </form>
 
@@ -115,4 +109,4 @@
   </div>
 </section>
 
-<%@ include file="../partials/footer.jspf" %>
+<%@ include file="../partials/customer-footer.jspf" %>

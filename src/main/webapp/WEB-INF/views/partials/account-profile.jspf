@@ -1,0 +1,119 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:url var="profileLogoUrl" value="/assets/images/logo/serein_logo_512.png" />
+<section class="account-section section-space">
+  <div class="container">
+    <div class="account-header mb-4 mb-lg-5">
+      <h1>
+        <c:choose>
+          <c:when test="${profilePath == '/admin/account'}">Thông tin tài khoản</c:when>
+          <c:otherwise>Xin chào, <c:out value="${account.fullName}" />!</c:otherwise>
+        </c:choose>
+      </h1>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="profile-card h-100">
+          <div class="profile-avatar" aria-hidden="true"><c:out value="${fn:substring(account.fullName, 0, 1)}" /></div>
+          <h2><c:out value="${account.fullName}" /></h2>
+          <p><c:out value="${account.email}" /></p>
+          <c:choose>
+            <c:when test="${account.verified}"><span class="verified-badge"><span aria-hidden="true">✓</span> Đã xác minh</span></c:when>
+            <c:otherwise><span class="verified-badge text-bg-warning"><span aria-hidden="true">!</span> Chưa xác minh</span></c:otherwise>
+          </c:choose>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <form id="profileEditForm" class="account-details h-100" action="${profileUrl}" method="post"
+              accept-charset="UTF-8" data-inline-editor data-editing="${profileEditOpen ? 'true' : 'false'}">
+          <input type="hidden" name="_csrf" value="<c:out value='${csrfToken}' />">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <h2 class="mb-0">Hồ sơ tài khoản</h2>
+            <div class="d-flex align-items-center gap-3">
+              <button class="btn btn-brand btn-sm" type="button" data-inline-start aria-controls="profileFields"
+                      aria-expanded="${profileEditOpen ? 'true' : 'false'}" ${profileEditOpen ? 'hidden' : ''}>Chỉnh sửa</button>
+              <div class="d-flex flex-wrap gap-2" data-inline-actions ${profileEditOpen ? '' : 'hidden'}>
+                <button class="btn btn-brand btn-sm" type="submit">Lưu thay đổi</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-inline-cancel>Hủy</button>
+              </div>
+              <img class="brand-stamp d-none d-sm-inline flex-shrink-0" src="${profileLogoUrl}" width="40" height="40" alt="" aria-hidden="true">
+            </div>
+          </div>
+          <dl id="profileFields" class="account-list mb-0">
+            <div>
+              <dt><label for="profileFullName">Họ và tên</label></dt>
+              <dd>
+                <span data-inline-view ${profileEditOpen ? 'hidden' : ''}><c:out value="${account.fullName}" /></span>
+                <div data-inline-input ${profileEditOpen ? '' : 'hidden'}>
+                  <input class="form-control ${not empty validationErrors.fullName ? 'is-invalid' : ''}"
+                         id="profileFullName" name="fullName" type="text" autocomplete="name" maxlength="150" required
+                         value="<c:out value='${profileFullName}' />" data-initial-value="<c:out value='${account.fullName}' />"
+                         aria-invalid="${not empty validationErrors.fullName}" aria-describedby="profile-name-error"
+                         ${profileEditOpen ? '' : 'disabled'}>
+                  <div class="invalid-feedback" id="profile-name-error" data-inline-error><c:out value="${validationErrors.fullName}" /></div>
+                </div>
+              </dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd class="d-flex flex-wrap align-items-center gap-2">
+                <span><c:out value="${account.email}" /></span>
+                <c:if test="${not account.verified}">
+                  <button class="btn btn-outline-secondary btn-sm" type="button" disabled aria-disabled="true"
+                          title="Tính năng xác thực email đang được hoàn thiện">Xác thực email</button>
+                </c:if>
+              </dd>
+            </div>
+            <div>
+              <dt><label for="profilePhone">Số điện thoại</label></dt>
+              <dd>
+                <span data-inline-view ${profileEditOpen ? 'hidden' : ''}>
+                  <c:choose>
+                    <c:when test="${empty account.phone}">N/A</c:when>
+                    <c:otherwise><c:out value="${account.phone}" /></c:otherwise>
+                  </c:choose>
+                </span>
+                <div data-inline-input ${profileEditOpen ? '' : 'hidden'}>
+                  <input class="form-control ${not empty validationErrors.phone ? 'is-invalid' : ''}"
+                         id="profilePhone" name="phone" type="tel" autocomplete="tel" maxlength="20"
+                         value="<c:out value='${profilePhone}' />" data-initial-value="<c:out value='${account.phone}' />"
+                         aria-invalid="${not empty validationErrors.phone}" aria-describedby="profile-phone-error"
+                         ${profileEditOpen ? '' : 'disabled'}>
+                  <div class="invalid-feedback" id="profile-phone-error" data-inline-error><c:out value="${validationErrors.phone}" /></div>
+                </div>
+              </dd>
+            </div>
+            <div>
+              <dt><label for="profileAddress">Địa chỉ</label></dt>
+              <dd>
+                <span data-inline-view ${profileEditOpen ? 'hidden' : ''}>
+                  <c:choose>
+                    <c:when test="${empty account.address}">N/A</c:when>
+                    <c:otherwise><c:out value="${account.address}" /></c:otherwise>
+                  </c:choose>
+                </span>
+                <div data-inline-input ${profileEditOpen ? '' : 'hidden'}>
+                  <textarea class="form-control ${not empty validationErrors.address ? 'is-invalid' : ''}"
+                            id="profileAddress" name="address" rows="2" autocomplete="street-address" maxlength="500"
+                            data-initial-value="<c:out value='${account.address}' />"
+                            aria-invalid="${not empty validationErrors.address}" aria-describedby="profile-address-error"
+                            ${profileEditOpen ? '' : 'disabled'}><c:out value="${profileAddress}" /></textarea>
+                  <div class="invalid-feedback" id="profile-address-error" data-inline-error><c:out value="${validationErrors.address}" /></div>
+                </div>
+              </dd>
+            </div>
+            <div>
+              <dt>Vai trò</dt>
+              <dd>
+                <c:choose>
+                  <c:when test="${account.role == 'ADMIN'}">Quản trị viên</c:when>
+                  <c:when test="${account.role == 'AGENT'}">Đại lý</c:when>
+                  <c:otherwise>Khách hàng</c:otherwise>
+                </c:choose>
+              </dd>
+            </div>
+          </dl>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

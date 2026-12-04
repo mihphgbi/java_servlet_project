@@ -1,9 +1,9 @@
 <%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<%@ include file="partials/header.jspf" %>
+<%@ include file="partials/customer-header.jspf" %>
 
-<section class="hero-section">
+<section class="hero-section section-hero-background">
   <div class="container py-5 py-lg-6">
     <div class="row align-items-center g-5">
       <div class="col-lg-6">
@@ -27,7 +27,10 @@
             <span class="visual-label">Serein selection</span>
             <span class="selection-caption">Curated fandom goods</span>
           </div>
-          <div class="hero-media-placeholder" aria-hidden="true"></div>
+          <div class="hero-media-placeholder">
+            <img class="hero-banner-image" src="${heroBannerUrl}" width="483" height="340"
+                 alt="Serein Goods Shop với standee, figure và acrylic goods" fetchpriority="high">
+          </div>
         </div>
       </div>
     </div>
@@ -71,8 +74,16 @@
     </c:if>
     <c:choose>
       <c:when test="${not empty products}">
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          <c:forEach var="product" items="${products}"><%@ include file="partials/product-card.jspf" %></c:forEach>
+        <div class="product-carousel" data-product-carousel>
+          <div class="product-carousel-controls" aria-label="Điều khiển carousel sản phẩm">
+            <button class="carousel-arrow" type="button" data-carousel-previous aria-label="Sản phẩm trước">←</button>
+            <button class="carousel-arrow" type="button" data-carousel-next aria-label="Sản phẩm tiếp theo">→</button>
+          </div>
+          <div class="product-carousel-track" data-carousel-track tabindex="0">
+            <c:forEach var="product" items="${products}">
+              <div class="product-carousel-item"><%@ include file="partials/product-card.jspf" %></div>
+            </c:forEach>
+          </div>
         </div>
       </c:when>
       <c:otherwise>
@@ -122,4 +133,4 @@
   </div>
 </section>
 
-<%@ include file="partials/footer.jspf" %>
+<%@ include file="partials/customer-footer.jspf" %>

@@ -1,0 +1,15 @@
+<%@ page pageEncoding="UTF-8" %>
+<nav class="mt-3" aria-label="Phân trang">
+  <ul class="list-unstyled d-flex flex-wrap align-items-center gap-2 mb-0">
+    <c:if test="${not empty firstPageUrl}">
+      <li><a class="btn btn-outline-secondary" href="<c:out value='${firstPageUrl}' />">Trang đầu</a></li>
+    </c:if>
+    <c:if test="${not empty previousPageUrl}">
+      <li><a class="btn btn-outline-secondary" href="<c:out value='${previousPageUrl}' />">Trang trước</a></li>
+    </c:if>
+    <li class="px-2" aria-current="page">Trang <c:out value="${pageNumber}" /></li>
+    <c:if test="${not empty nextPageUrl}">
+      <li><a class="btn btn-outline-secondary" href="<c:out value='${nextPageUrl}' />">Trang sau</a></li>
+    </c:if>
+  </ul>
+</nav>

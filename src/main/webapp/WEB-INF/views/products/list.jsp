@@ -1,7 +1,7 @@
 <%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<%@ include file="../partials/header.jspf" %>
+<%@ include file="../partials/customer-header.jspf" %>
 
 <section class="catalog-hero">
   <div class="container catalog-hero-container">
@@ -55,4 +55,4 @@
   </c:choose>
 </section>
 
-<%@ include file="../partials/footer.jspf" %>
+<%@ include file="../partials/customer-footer.jspf" %>

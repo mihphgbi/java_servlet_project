@@ -14,8 +14,8 @@
 <main class="container min-vh-100 d-flex align-items-center justify-content-center text-center">
   <div>
     <p class="display-1 fw-bold text-warning mb-0">403</p>
-    <h1 class="h3">Yêu cầu không hợp lệ hoặc đã hết hạn</h1>
-    <p class="text-secondary">Tải lại trang rồi thử lại. Bạn cũng có thể đăng nhập lại để tiếp tục.</p>
+    <h1 class="h3">Bạn không thể truy cập khu vực này</h1>
+    <p class="text-secondary">Tài khoản hiện tại không có quyền hoặc yêu cầu đã hết hạn.</p>
     <div class="d-flex gap-2 justify-content-center">
       <a class="btn btn-outline-secondary" href="${homeUrl}">Về trang chủ</a>
       <a class="btn btn-primary" href="${loginUrl}">Đăng nhập</a>
